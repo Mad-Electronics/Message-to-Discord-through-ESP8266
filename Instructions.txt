@@ -1,0 +1,212 @@
+📘 NodeMCU ESP8266 Discord Keyboard – Step-by-Step Tutorial
+🎯 Project Goal
+
+Build a 4-button custom keyboard using NodeMCU ESP8266 that:
+
+Selects letters (A–Z)
+
+Builds a text message
+
+Displays the message on an LCD
+
+Sends the message to Discord using Wi-Fi
+
+🧩 STEP 1 — Understanding the Board
+
+Board used: Robotbanao NodeMCU ESP8266 V3
+
+Microcontroller: ESP8266EX
+
+Correct Arduino Board Selection
+
+In Arduino IDE, select:
+
+NodeMCU 1.0 (ESP-12E Module)
+
+
+⚠️ Note: ESP8266 pins have special functions (boot pins, I2C pins). Correct pin selection is important for stable operation.
+
+🧩 STEP 2 — Installing Arduino Support
+
+Open Arduino IDE
+
+Go to File → Preferences
+
+Add the ESP8266 Boards URL:
+
+https://arduino.esp8266.com/stable/package_esp8266com_index.json
+
+
+Open Tools → Board → Boards Manager
+
+Install ESP8266 by ESP8266 Community
+
+Select the correct COM Port
+
+🔌 The CH340 is a USB driver, not a library.
+It must be installed on your computer so Arduino can detect the board.
+
+Upload a test sketch to confirm setup
+
+🧩 STEP 3 — Button-Based Alphabet Keyboard
+
+We use 4 buttons to create a simple keyboard.
+
+Button Functions
+Button	Function
+Forward	Next letter (A → Z)
+Backward	Previous letter (Z → A)
+Confirm	Add letter / Backspace
+Space	Add space
+Logic Used
+
+Short press → Add selected letter
+
+Long press → Backspace
+
+Debouncing handled in code
+
+✅ Letters change correctly
+✅ Message builds correctly
+
+🧩 STEP 4 — ESP8266 Stability (Watchdog Handling)
+
+To keep the ESP8266 stable, the main loop must allow background Wi-Fi tasks.
+
+Required Code Snippet
+yield();
+delay(20);
+
+
+This prevents resets and keeps Wi-Fi responsive.
+
+🧩 STEP 5 — Sending Messages to Discord
+Method Used
+
+Discord Webhook
+
+HTTPS POST request
+
+Required Libraries
+
+ESP8266WiFi
+
+WiFiClientSecure
+
+ESP8266HTTPClient
+
+Important Notes
+
+Wi-Fi SSID and password must be inside quotes
+
+ESP8266 supports 2.4 GHz Wi-Fi only
+
+🧩 STEP 6 — Button Logic Enhancement
+Final Send Method
+
+Double SPACE press → Send message
+
+CONFIRM button only handles:
+
+Letter input
+
+Backspace
+
+This makes the keyboard easier and more natural to use.
+
+🧩 STEP 7 — Safe Pin Selection
+Guidelines
+
+Avoid D0 (GPIO16) for buttons
+
+Use INPUT_PULLUP mode
+
+Be aware of ESP8266 boot-sensitive pins
+
+🧩 STEP 8 — LCD Display (16×2 I2C)
+Display Used
+
+16×2 I2C LCD
+
+Library: LiquidCrystal_I2C
+
+I2C Pins
+
+D1 → SCL
+
+D2 → SDA
+
+These pins are reserved exclusively for I2C communication.
+
+🧩 STEP 9 — Final Stable Pin Connections
+LCD Connections
+{LCD}	{NodeMCU}
+SDA	D2
+SCL	D1
+VCC	3V3
+GND	GND
+Button Connections
+
+{Button}	{NodeMU}
+Confirm	        D5
+Forward	        D6
+Backward	D7
+Space           D3
+(Rest of the buttons pin should be connected to GND)
+⚠️ Do not press the D3 button during boot.
+
+🧩 STEP 10 — Final Behavior
+Action	Result
+Forward	Next letter
+Backward	Previous letter
+Short Confirm	Add letter
+Long Confirm	Backspace
+Space	Add space
+Double Space	Send to Discord
+LCD Displays
+
+Current selected character
+
+Message being typed
+
+“Sent!” confirmation
+
+🧠 Key Concepts
+
+Correct board selection is critical
+
+Proper pin planning avoids instability
+
+I2C must use D1/D2
+
+yield() keeps ESP8266 stable
+
+Simple UX improves usability
+
+🏁 Final Result
+
+You have built:
+
+A custom hardware keyboard
+
+With LCD interface
+
+Wi-Fi HTTPS communication
+
+Discord integration
+
+Clean, stable, reusable wiring
+
+This project demonstrates real embedded systems design using ESP8266.
+
+If you want next:
+
+a wiring diagram image
+
+a GitHub-ready README
+
+screenshots for the tutorial
+
+ESP32 version
+
+Just tell me 👌

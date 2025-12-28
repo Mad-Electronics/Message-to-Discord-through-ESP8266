@@ -1,0 +1,27 @@
+https://www.wch-ic.com/downloads/ch341ser_zip.html(The website)
+
+http://arduino.esp8266.com/stable/package_esp8266com_index.json
+
+
+Board name (use this to check details):
+
+NodeMCU 1.0 (ESP-12E Module)
+
+You can search things like:
+
+“NodeMCU 1.0 ESP-12E pinout”
+
+“NodeMCU 1.0 ESP8266 specifications”
+
+“NodeMCU 1.0 GPIO functions”
+
+That name matches your Robotbanao NodeMCU ESP8266 V3 board.
+
+If you want the chip name (sometimes useful for datasheets):
+
+ESP8266EX (Wi-Fi SoC)
+
+
+
+
+

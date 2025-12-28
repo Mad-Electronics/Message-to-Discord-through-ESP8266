@@ -1,0 +1,128 @@
+// MADE BY "MAD.ELECTRONICS"
+
+#include <ESP8266WiFi.h>
+#include <WiFiClientSecure.h>
+#include <ESP8266HTTPClient.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* webhookURL = "https://discord.com/api/webhooks/XXXX/YYYY";
+
+String message = "";
+char currentChar = 'A';
+
+// buttons
+const int confirmBtn  = D5;
+const int forwardBtn  = D6;
+const int backwardBtn = D7;
+const int spaceBtn    = D3;
+
+bool lastF = HIGH, lastB = HIGH, lastS = HIGH, lastC = HIGH;
+unsigned long pressTime = 0;
+unsigned long lastSpacePress = 0;
+
+void sendToDiscord(String text) {
+  WiFiClientSecure client;
+  client.setInsecure();
+  HTTPClient https;
+  https.begin(client, webhookURL);
+  https.addHeader("Content-Type", "application/json");
+  https.POST("{\"content\":\"" + text + "\"}");
+  https.end();
+}
+
+void updateLCD() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Char:");
+  lcd.print(currentChar);
+  lcd.setCursor(0, 1);
+  lcd.print(message);
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(confirmBtn, INPUT_PULLUP);
+  pinMode(forwardBtn, INPUT_PULLUP);
+  pinMode(backwardBtn, INPUT_PULLUP);
+  pinMode(spaceBtn, INPUT_PULLUP);
+
+  Wire.begin(D2, D1);
+  lcd.init();
+  lcd.backlight();
+
+  lcd.print("Connecting...");
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+
+  lcd.clear();
+  lcd.print("Keyboard Ready");
+}
+
+void loop() {
+  bool f = digitalRead(forwardBtn);
+  bool b = digitalRead(backwardBtn);
+  bool s = digitalRead(spaceBtn);
+  bool c = digitalRead(confirmBtn);
+
+  // forward
+  if (f == LOW && lastF == HIGH) {
+    currentChar = (currentChar == 'Z') ? 'A' : currentChar + 1;
+    updateLCD();
+  }
+
+  // backward
+  if (b == LOW && lastB == HIGH) {
+    currentChar = (currentChar == 'A') ? 'Z' : currentChar - 1;
+    updateLCD();
+  }
+
+  // confirm (add / backspace)
+  if (c == LOW && lastC == HIGH) {
+    pressTime = millis();
+  }
+
+  if (c == HIGH && lastC == LOW) {
+    if (millis() - pressTime >= 600) {
+      if (message.length() > 0)
+        message.remove(message.length() - 1);
+    } else {
+      message += currentChar;
+    }
+    updateLCD();
+  }
+
+  // space + double space = SEND
+  if (s == LOW && lastS == HIGH) {
+    if (millis() - lastSpacePress < 400) {
+      // DOUBLE SPACE → SEND
+      if (message.length() > 0) {
+        sendToDiscord(message);
+        message = "";
+        lcd.clear();
+        lcd.print("Sent!");
+        delay(800);
+        updateLCD();
+      }
+    } else {
+      message += " ";
+      updateLCD();
+    }
+    lastSpacePress = millis();
+  }
+
+  lastF = f;
+  lastB = b;
+  lastS = s;
+  lastC = c;
+
+  yield();
+  delay(20);
+}
